@@ -10,7 +10,7 @@
   'use strict';
 
   var app = global.BokiApp = global.BokiApp || {};
-  var APP_VERSION = '0.2';
+  var APP_VERSION = '0.4';
 
   var state = {
     swStatus: 'checking', // 'ready' | 'local' | 'unsupported' | 'error'

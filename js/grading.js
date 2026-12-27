@@ -156,12 +156,50 @@
     };
   }
 
+  /**
+   * 計算問題用の数値パース・採点（全角数字・カンマ・円・空白を正規化）
+   */
+  function parseCalcNumber(rawValue) {
+    if (typeof rawValue === 'number') {
+      return Number.isFinite(rawValue) ? Math.round(rawValue) : null;
+    }
+    var cleaned = toHalfWidthDigits(rawValue)
+      .replace(/[ー－−]/g, '-')
+      .replace(/[,，円個\s]/g, '');
+    if (!/^-?\d+$/.test(cleaned)) {
+      return null;
+    }
+    var parsed = parseInt(cleaned, 10);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+
+  function gradeCalculation(rawInput, expectedAnswer) {
+    var parsed = parseCalcNumber(rawInput);
+    if (parsed === null) {
+      return {
+        valid: false,
+        isCorrect: false,
+        userValue: null,
+        message: '数値を半角数字（例：12000）で入力してください。'
+      };
+    }
+    var isCorrect = parsed === expectedAnswer;
+    return {
+      valid: true,
+      isCorrect: isCorrect,
+      userValue: parsed,
+      message: isCorrect ? '計算結果が正確に一致しました！' : '計算式と手順を確認してもう一度解いてみましょう。'
+    };
+  }
+
   app.grading = {
     toHalfWidthDigits: toHalfWidthDigits,
     parseAmount: parseAmount,
     formatAmount: formatAmount,
     sumLines: sumLines,
     validateEntry: validateEntry,
-    grade: grade
+    grade: grade,
+    parseCalcNumber: parseCalcNumber,
+    gradeCalculation: gradeCalculation
   };
 })(window);
