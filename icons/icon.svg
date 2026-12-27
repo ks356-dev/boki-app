@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="55%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#1E3A8A"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#0F172A" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <!-- フルブリード背景 -->
+  <rect width="512" height="512" fill="url(#bgGrad)"/>
+  <!-- さりげない光沢円 -->
+  <circle cx="96" cy="84" r="170" fill="#FFFFFF" fill-opacity="0.08"/>
+  <circle cx="430" cy="430" r="150" fill="#FFFFFF" fill-opacity="0.06"/>
+
+  <!-- 仕訳帳カード -->
+  <g filter="url(#cardShadow)">
+    <rect x="92" y="106" width="328" height="296" rx="34" fill="#FFFFFF"/>
+  </g>
+
+  <!-- 中央のT字区切り線（借方・貸方） -->
+  <line x1="256" y1="138" x2="256" y2="370" stroke="#CBD5E1" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- 借方（左）ヘッダー＆仕訳バー -->
+  <rect x="122" y="140" width="110" height="32" rx="16" fill="#E0F2FE"/>
+  <rect x="142" y="151" width="70" height="10" rx="5" fill="#0284C7"/>
+  <rect x="122" y="198" width="106" height="16" rx="8" fill="#94A3B8" fill-opacity="0.55"/>
+  <rect x="122" y="232" width="84" height="16" rx="8" fill="#0284C7" fill-opacity="0.75"/>
+  <rect x="122" y="266" width="98" height="16" rx="8" fill="#CBD5E1"/>
+  <rect x="122" y="300" width="76" height="16" rx="8" fill="#CBD5E1"/>
+
+  <!-- 貸方（右）ヘッダー＆仕訳バー -->
+  <rect x="280" y="140" width="110" height="32" rx="16" fill="#EDE9FE"/>
+  <rect x="300" y="151" width="70" height="10" rx="5" fill="#7C3AED"/>
+  <rect x="284" y="198" width="104" height="16" rx="8" fill="#94A3B8" fill-opacity="0.55"/>
+  <rect x="284" y="232" width="82" height="16" rx="8" fill="#7C3AED" fill-opacity="0.75"/>
+  <rect x="284" y="266" width="94" height="16" rx="8" fill="#CBD5E1"/>
+
+  <!-- 右下チェックバッジ -->
+  <circle cx="386" cy="372" r="66" fill="#FFFFFF"/>
+  <circle cx="386" cy="372" r="54" fill="#16A34A"/>
+  <path d="M361 372 L378 390 L413 354" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
