@@ -1,0 +1,8 @@
+# バックアップフォルダ（GitHub Pagesの公開対象から除外）
+backup/
+
+# OS・エディタ生成ファイル
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
