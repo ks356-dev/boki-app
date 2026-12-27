@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="日商簿記3級の初心者向け仕訳学習Webアプリ。スマートフォンで片手操作しやすく、オフラインでも学習・自動採点・復習ができます。">
+  <meta name="theme-color" content="#2563EB">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="簿記3級">
+  <title>簿記3級 ステップ学習 | 初心者向け仕訳アプリ</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="app-header" id="app-header">
+      <div class="header-left">
+        <button type="button" class="icon-btn hidden" id="header-back-btn" aria-label="戻る">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6"></path>
+          </svg>
+        </button>
+        <div class="brand-title-wrap">
+          <h1 class="header-title" id="header-title">簿記3級 ステップ学習</h1>
+          <span class="header-subtitle" id="header-subtitle">日商簿記3級 仕訳トレーニング</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <button type="button" class="icon-btn" id="open-settings-btn" aria-label="設定と学習データ">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- オフライン通知バナー（オフライン時のみ表示） -->
+    <div class="offline-banner hidden" id="offline-banner" role="status" aria-live="polite">
+      <span class="offline-dot" aria-hidden="true"></span>
+      <span>オフライン学習モード：通信なしでもそのまま学習・記録できます</span>
+    </div>
+
+    <!-- メインコンテンツ領域（JavaScriptで各画面を描画） -->
+    <main class="app-main" id="app-main" aria-live="polite"></main>
+
+    <!-- 演習画面用の下部固定アクションバー -->
+    <div class="quiz-footer hidden" id="quiz-footer"></div>
+
+    <!-- 下部固定ナビゲーション（片手操作しやすいタブバー） -->
+    <nav class="bottom-nav" id="bottom-nav" aria-label="メインナビゲーション">
+      <button type="button" class="nav-item active" data-nav="home">
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5"></path>
+            <path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-6h3v6H18a1 1 0 0 0 1-1V9.5"></path>
+          </svg>
+        </span>
+        <span class="nav-label">ホーム</span>
+      </button>
+
+      <button type="button" class="nav-item" data-nav="list">
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+            <path d="M8 9h8"></path>
+            <path d="M8 13h8"></path>
+            <path d="M8 17h5"></path>
+          </svg>
+        </span>
+        <span class="nav-label">問題一覧</span>
+      </button>
+
+      <button type="button" class="nav-item" data-nav="review">
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+          <span class="nav-badge hidden" id="nav-review-badge">0</span>
+        </span>
+        <span class="nav-label">復習</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 勘定科目ピッカー（ボトムシート） -->
+  <div class="sheet-backdrop hidden" id="account-sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="account-sheet-title">
+    <div class="bottom-sheet" id="account-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <div>
+          <h2 class="sheet-title" id="account-sheet-title">勘定科目を選択</h2>
+          <p class="sheet-subtitle" id="account-sheet-subtitle">借方の勘定科目を選んでください</p>
+        </div>
+        <button type="button" class="icon-btn" id="close-account-sheet-btn" aria-label="閉じる">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6L6 18"></path>
+            <path d="M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="sheet-tabs" role="tablist">
+        <button type="button" class="sheet-tab active" data-sheet-tab="choices" role="tab" aria-selected="true">この問題の候補</button>
+        <button type="button" class="sheet-tab" data-sheet-tab="all" role="tab" aria-selected="false">すべての科目</button>
+      </div>
+      <div class="sheet-search-wrap hidden" id="sheet-search-wrap">
+        <input type="search" id="account-search-input" class="sheet-search-input" placeholder="科目名で絞り込み（例：現金、売上）" autocomplete="off">
+      </div>
+      <div class="sheet-body" id="account-sheet-body"></div>
+    </div>
+  </div>
+
+  <!-- 設定・データ管理モーダル（ボトムシート） -->
+  <div class="sheet-backdrop hidden" id="settings-sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-sheet-title">
+    <div class="bottom-sheet bottom-sheet--compact" id="settings-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <div>
+          <h2 class="sheet-title" id="settings-sheet-title">学習データと設定</h2>
+          <p class="sheet-subtitle">Ver.0.2 / オフライン学習・ホーム画面追加対応</p>
+        </div>
+        <button type="button" class="icon-btn" id="close-settings-sheet-btn" aria-label="閉じる">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6L6 18"></path>
+            <path d="M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="sheet-body" id="settings-sheet-body"></div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- スクリプト（file:// でも GitHub Pages でも動作する相対パス構成） -->
+  <script src="./js/data/accounts.js"></script>
+  <script src="./js/data/questions.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/grading.js"></script>
+  <script src="./js/pwa.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
