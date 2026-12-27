@@ -119,6 +119,16 @@
   app.accounts = {
     list: ACCOUNTS,
     elementOrder: ELEMENT_ORDER,
+    addAccounts: function (items) {
+      if (!Array.isArray(items)) return;
+      for (var j = 0; j < items.length; j++) {
+        var it = items[j];
+        if (!it || !it.name || accountMap[it.name]) continue;
+        var entry = { name: it.name, element: it.element || 'その他', sourceRefs: it.sourceRefs || [] };
+        ACCOUNTS.push(entry);
+        accountMap[entry.name] = entry;
+      }
+    },
     hasAccount: function (accountName) {
       return Boolean(accountMap[accountName]);
     },
