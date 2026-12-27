@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>簿記3級 ステップ学習 Ver.0.4 - 自動品質検査テスト</title>
+  <style>
+    :root {
+      --bg: #F6F8FC;
+      --card: #FFFFFF;
+      --text: #0F172A;
+      --muted: #475569;
+      --border: #E2E8F0;
+      --pass-bg: #F0FDF4;
+      --pass-bd: #BBF7D0;
+      --pass-fg: #166534;
+      --fail-bg: #FEF2F2;
+      --fail-bd: #FECACA;
+      --fail-fg: #991B1B;
+      --warn-bg: #FFFBEB;
+      --warn-bd: #FDE68A;
+      --warn-fg: #92400E;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 14px 40px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .banner {
+      border-radius: 14px;
+      padding: 16px;
+      font-weight: 700;
+    }
+    .banner--pass { background: var(--pass-bg); border: 1.5px solid var(--pass-bd); color: var(--pass-fg); }
+    .banner--fail { background: var(--fail-bg); border: 1.5px solid var(--fail-bd); color: var(--fail-fg); }
+    .notice {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-bd);
+      color: var(--warn-fg);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+    }
+    h1 { margin: 0 0 4px; font-size: 20px; }
+    h2 { margin: 0 0 10px; font-size: 15px; color: var(--muted); }
+    .meta { font-size: 12.5px; color: var(--muted); margin: 0; }
+    .test-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .test-row:last-child { border-bottom: none; }
+    .badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .badge--pass { background: var(--pass-bg); color: var(--pass-fg); border: 1px solid var(--pass-bd); }
+    .badge--fail { background: var(--fail-bg); color: var(--fail-fg); border: 1px solid var(--fail-bd); }
+    .test-title { font-weight: 700; font-size: 14px; }
+    .test-detail { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .fail-list { margin: 6px 0 0; padding-left: 18px; color: var(--fail-fg); font-size: 12.5px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 700; }
+    .id-list { font-family: monospace; font-size: 12px; word-break: break-all; background: var(--bg); padding: 10px; border-radius: 8px; }
+    .back-link { display: inline-block; margin-top: 8px; color: #2563EB; font-weight: 700; text-decoration: none; font-size: 13.5px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>教材データ・採点エンジン 自動品質検査テスト（Ver.0.4）</h1>
+      <p class="meta">対象: <code>syllabus.js</code> / <code>accounts.js</code> / <code>questions.js</code> / <code>flashcards.js</code> / <code>calculations.js</code> / <code>grading.js</code></p>
+      <a class="back-link" href="../index.html">← 学習アプリ本体に戻る</a>
+    </div>
+
+    <div class="notice">
+      <strong>検査範囲の区別について：</strong>
+      この自動テストは「件数・ID一意性・必須項目・貸借金額一致・勘定科目マスタ整合性・16ブロック/62項目紐付け・仕訳/計算採点ロジック」という<strong>構造上の品質</strong>を検証するものです。
+      会計処理の妥当性や日商簿記3級（2026年度適用範囲）への適合性は、別途 <code>TEST_REPORT.md</code> の会計レビュー項目として区別して管理しています。
+    </div>
+
+    <div id="test-summary"></div>
+    <div id="test-details" class="card"></div>
+    <div id="dataset-summary" class="card"></div>
+  </div>
+
+  <script src="../js/data/syllabus.js"></script>
+  <script src="../js/data/accounts.js"></script>
+  <script src="../js/data/questions.js"></script>
+  <script src="../js/data/flashcards.js"></script>
+  <script src="../js/data/calculations.js"></script>
+  <script src="../js/grading.js"></script>
+  <script src="./test-suite.js"></script>
+  <script>
+    (function () {
+      var report = window.BokiApp.testSuite.runAllTests();
+      var blocks = window.BokiApp.syllabus.blocks;
+      var summaryEl = document.getElementById('test-summary');
+      var detailsEl = document.getElementById('test-details');
+      var datasetEl = document.getElementById('dataset-summary');
+
+      summaryEl.innerHTML =
+        '<div class="banner ' + (report.allPassed ? 'banner--pass' : 'banner--fail') + '" id="overall-result">' +
+          (report.allPassed ? 'PASS：全 ' : 'FAIL：') +
+          report.passedCount + ' / ' + report.totalTests + ' 項目合格（仕訳 ' + report.questionCount + '問 / 計算 ' + report.calculationCount + '問 / 暗記 ' + report.flashcardCount + '枚 / 科目 ' + report.accountCount + '件）' +
+        '</div>';
+
+      var rowsHtml = '<h2>自動検査結果一覧（T01〜T11）</h2>';
+      for (var i = 0; i < report.results.length; i++) {
+        var r = report.results[i];
+        var failHtml = '';
+        if (r.failures.length > 0) {
+          failHtml = '<ul class="fail-list">' + r.failures.map(function (f) { return '<li>' + f + '</li>'; }).join('') + '</ul>';
+        }
+        rowsHtml +=
+          '<div class="test-row">' +
+            '<div>' +
+              '<div class="test-title">[' + r.id + '] ' + r.name + '</div>' +
+              '<div class="test-detail">' + r.detail + '</div>' +
+              failHtml +
+            '</div>' +
+            '<span class="badge ' + (r.passed ? 'badge--pass' : 'badge--fail') + '">' + (r.passed ? 'PASS' : 'FAIL') + '</span>' +
+          '</div>';
+      }
+      detailsEl.innerHTML = rowsHtml;
+
+      var blkRows = '';
+      for (var b = 0; b < blocks.length; b++) {
+        var bk = blocks[b];
+        var qCnt = report.blockCounts[bk.id] || 0;
+        var sCnt = window.BokiApp.syllabus.getItemsByBlock(bk.id).length;
+        blkRows += '<tr><td>' + bk.id + ' ' + bk.title + '</td><td>' + sCnt + ' 項目</td><td>' + qCnt + ' 問</td></tr>';
+      }
+      datasetEl.innerHTML =
+        '<h2>16学習ブロック別 収録数一覧</h2>' +
+        '<table><thead><tr><th>ブロック</th><th>公式範囲</th><th>仕訳問題</th></tr></thead><tbody>' + blkRows + '</tbody></table>' +
+        '<h2 style="margin-top:14px;">仕訳問題ID一覧（全' + report.idList.length + '件）</h2>' +
+        '<div class="id-list">' + report.idList.join(', ') + '</div>';
+    })();
+  </script>
+</body>
+</html>
