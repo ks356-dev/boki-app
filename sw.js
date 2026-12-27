@@ -1,11 +1,10 @@
 /**
- * 簿記3級 ステップ学習 - Service Worker (Ver.0.4)
+ * 簿記3級 ステップ学習 - Service Worker (Ver.0.5.2)
  * ---------------------------------------------------------
- * ・GitHub Pages のサブパス公開（https://<user>.github.io/<repo>/）に対応するため
- *   すべてのアセットを相対パス（./）でキャッシュします。
- * ・オフラインでも全16単元・仕訳70問・計算20問・暗記カード32枚が動作します。
+ * ・旧バージョン（boki3-step-*）のキャッシュを activate 時に自動削除。
+ * ・全27アセットを事前キャッシュし、オフライン学習に対応。
  */
-const CACHE_NAME = 'boki3-step-v0.4.0';
+const CACHE_NAME = 'boki3-step-v0.5.2';
 
 const PRECACHE_ASSETS = [
   './',
@@ -13,9 +12,17 @@ const PRECACHE_ASSETS = [
   './css/style.css',
   './js/data/syllabus.js',
   './js/data/accounts.js',
+  './js/data/stage2_accounts_add.js',
   './js/data/questions.js',
+  './js/data/stage2_journal.js',
   './js/data/flashcards.js',
+  './js/data/stage2_cards.js',
   './js/data/calculations.js',
+  './js/data/stage2_calc.js',
+  './js/data/stage2_lectures.js',
+  './js/data/stage2_q2.js',
+  './js/data/stage2_q3.js',
+  './js/data/stage2_mocks.js',
   './js/storage.js',
   './js/grading.js',
   './js/pwa.js',
@@ -57,19 +64,13 @@ self.addEventListener('activate', function (event) {
 });
 
 self.addEventListener('fetch', function (event) {
-  if (event.request.method !== 'GET') {
-    return;
-  }
+  if (event.request.method !== 'GET') return;
 
   var requestUrl = new URL(event.request.url);
-  if (requestUrl.origin !== self.location.origin) {
-    return;
-  }
+  if (requestUrl.origin !== self.location.origin) return;
 
-  // テストランナー配下は常に最新を直接取得（旧キャッシュ混在防止）
-  if (requestUrl.pathname.indexOf('/tests/') !== -1) {
-    return;
-  }
+  // テストランナー配下は常に最新を直接取得
+  if (requestUrl.pathname.indexOf('/tests/') !== -1) return;
 
   event.respondWith(
     caches.match(event.request, { ignoreSearch: true }).then(function (cachedResponse) {
@@ -91,9 +92,7 @@ self.addEventListener('fetch', function (event) {
       }
 
       return networkPromise.then(function (networkResponse) {
-        if (networkResponse) {
-          return networkResponse;
-        }
+        if (networkResponse) return networkResponse;
         if (event.request.mode === 'navigate') {
           return caches.match('./index.html');
         }

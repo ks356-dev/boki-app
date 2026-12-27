@@ -1,51 +1,46 @@
-# 簿記3級 ステップ学習 仕様書（SPEC.md / Ver.0.4）
+# 簿記3級 ステップ学習 仕様書（SPEC.md / Ver.0.5.2）
 
 ## 1. 概要と目的
-日商簿記3級（2026年度適用・2022年度版商業簿記出題区分）に対応した、無料・外部API不使用・オフライン対応のスマートフォン向け学習Webアプリ（PWA）。  
-Ver.0.4 では、16学習ブロック（K01〜K16）と公式出題範囲62項目をアプリの中核データ構造に統合し、基礎講義・暗記カード（32枚）・仕訳演習（70問）・計算ドリル（20問）をスマホ片手で一貫学習できる教材基盤を確立した。
+日商簿記3級（2026年度適用・2022年度版商業簿記出題区分／2027年4月以降の改定は対象外）に対応した、無料・外部API不使用・オフライン対応の静的学習Webアプリ（PWA）。  
+Ver.0.5.2 では、既存の学習データ互換性（`localStorage`）と問題IDを維持しつつ、基礎講義16単元・暗記カード188枚・通常仕訳240問・計算ドリル76問・第2問40問・第3問10問・未見模擬試験5回（独立バンク）を統合した。
 
 ---
 
-## 2. 既存機能（Ver.0.3 まで）と Ver.0.4 追加・改善機能の区別
-
-| 区分 | 内容 |
-| --- | --- |
-| 既存機能（維持） | 既存30問（`q01`〜`q30`）、借方・貸方のボトムシート勘定科目入力、金額補助（`+000`・借方同額コピー）、複合仕訳の順不同自動採点、1回正解（確認中）と定着（2回以上正解）の区別、間違えた問題の復習、`localStorage`（`boki3_step_learning_v1`）後方互換維持、PWA・アプリアイコン・GitHub Pages サブパス対応 |
-| Ver.0.4 追加・改善 | ①16学習ブロック（K01〜K16）・公式範囲62項目・決算整理10内訳マスタ（`js/data/syllabus.js`）、②単元一覧（4タブ化）と単元別基礎講義・62項目「自力OK」チェック、③暗記カード32枚（`js/data/flashcards.js`）、④仕訳問題を30問→70問へ拡充（既存30問維持＋独自仕訳47例の未収録32問＋不足補完8問）、⑤勘定科目マスタを48科目→83科目へ拡充、⑥計算トレーニング20問と数値自動採点・計算復習（`js/data/calculations.js`）、⑦自動品質検査テストをT01〜T11へ拡張、⑧SWキャッシュ更新（`boki3-step-v0.4.0`・`/tests/`除外） |
+## 2. 「62項目」とカバレッジ表記の定義
+1. **「62項目」の性質**：日商簿記3級の公式出題区分表（2022年度版・2026年度適用）の項目を、学習管理用に**独自に62項目へ分解した数**であり、公式が定めた項目数ではありません。
+2. **タグ対応と実質演習の区別**：教材データに付与された `syllabusIds` / `syllabusId` による網羅表示は**タグ対応上の網羅率**であり、各論点における問題数・出題形式・実戦的な演習量（**実質演習**）の充足度とは区別します。
 
 ---
 
-## 3. Ver.0.4 要求事項と実装状況の対応表
+## 3. 教材実数・データ構成
 
-| # | 要求・計画項目 | 実装状況 | 実装箇所・確認結果 |
-| --- | --- | --- | --- |
-| 1 | 変更前バックアップ（Ver.0.3）作成 | 完了 | `backup/v0.3/` に Ver.0.3 全24ファイルを退避（`.gitignore` 除外） |
-| 2 | 16学習ブロック・公式62項目・決算整理10内訳 | 完了 | `js/data/syllabus.js` に収録。自動テスト T09 合格 |
-| 3 | 既存30問維持＋独自仕訳47例未収録32問＋不足補完8問＝計70問 | 完了 | `js/data/questions.js`（`q01`〜`q70`、重複0件）。全問に `blockId` / `syllabusIds` 紐付け済み |
-| 4 | 勘定科目マスタ拡充（表記揺れ対応含む） | 完了 | `js/data/accounts.js`（83科目）。`減価償却累計額`/`備品減価償却累計額`・具体的経過勘定・給与預り金等すべて登録 |
-| 5 | 基礎講義・暗記カード（32枚） | 完了 | `js/data/flashcards.js`＋`js/app.js`（単元詳細・フラッシュカード演習・わかった/もう一回記録） |
-| 6 | 計算トレーニング（20問）と自動採点・復習 | 完了 | `js/data/calculations.js`＋`js/grading.js`（`gradeCalculation`）＋`js/app.js`（計算ドリル＆復習タブ連携） |
-| 7 | `localStorage` 後方互換維持 | 完了 | 既存キー `boki3_step_learning_v1` の `records` を維持しつつ `calcRecords`/`flashcardRecords`/`syllabusChecks` をオプショナル拡張 |
-| 8 | 自動品質検査テスト拡張（T01〜T11） | 完了 | `tests/test-suite.js`・`tests/run-tests.html` にて全11項目合格（仕訳70問・誤答210ケース・計算20問正誤40ケース・暗記32枚・62項目） |
-| 9 | PWA更新（`v0.4.0`）・オフライン・スマホ検証 | 完了 | `sw.js` 更新、Ver.0.3→0.4更新、390×844/375×667、サーバー停止下での全70問・計算20問・暗記32枚オフライン起動を確認 |
-| 10 | 元教材ファイルの非公開・秘密情報ゼロ | 完了 | 元教材2ファイルはリポジトリへ配置せず外部公開なし。公開対象全27ファイルの個人情報・秘密情報スキャン検出0件 |
-
----
-
-## 4. 学習ステータス仕様
-- **仕訳問題（70問）・計算問題（20問）**：未回答／要復習（直近不正解）／1回正解（確認中）／定着（2回以上正解かつ直近正解）
-- **暗記カード（32枚）**：未確認／もう一回／わかった
-- **公式範囲62項目**：未チェック／自力OK（単元詳細画面でワンタップ記録）
+| 教材種別 | 収録数 | ID範囲 | データファイル |
+| --- | ---: | --- | --- |
+| 学習ブロック・独自整理項目 | **16 / 62** | `K01`〜`K16` / 62項目 | `js/data/syllabus.js` |
+| 勘定科目マスタ | **89科目** | 既存83＋追加6 | `js/data/accounts.js`, `js/data/stage2_accounts_add.js` |
+| 基礎講義（段階学習） | **16単元** | `lec-K01`〜`lec-K16` | `js/data/stage2_lectures.js` |
+| 暗記カード | **188枚** | `fc01`〜`fc32`, `fc033`〜`fc188` | `js/data/flashcards.js`, `js/data/stage2_cards.js` |
+| 通常仕訳問題 | **240問** | `q01`〜`q70`, `q071`〜`q240` | `js/data/questions.js`, `js/data/stage2_journal.js` |
+| 計算ドリル | **76問** | `c01`〜`c20`, `c021`〜`c076` | `js/data/calculations.js`, `js/data/stage2_calc.js` |
+| 第2問（帳簿・伝票・勘定・台帳） | **40問** | `q2-001`〜`q2-040` | `js/data/stage2_q2.js` |
+| 第3問（試算表・精算表・財務諸表） | **10問** | `q3-001`〜`q3-010` | `js/data/stage2_q3.js` |
+| 未見模擬試験（独立バンク） | **5回**（Q1:75 / Q2:10 / Q3:5） | `mock-01`〜`mock-05` | `js/data/stage2_mocks.js` |
 
 ---
 
-## 5. 公開対象ファイル一覧（全27ファイル）
-- `.gitignore`, `.nojekyll`, `index.html`, `manifest.webmanifest`, `sw.js`
-- `css/style.css`
-- `icons/apple-touch-icon.png`, `icons/favicon-32.png`, `icons/icon.svg`, `icons/icon-192.png`, `icons/icon-512.png`, `icons/icon-maskable-512.png`
-- `js/data/syllabus.js`, `js/data/accounts.js`, `js/data/questions.js`, `js/data/flashcards.js`, `js/data/calculations.js`
-- `js/storage.js`, `js/grading.js`, `js/pwa.js`, `js/app.js`
-- `tests/run-tests.html`, `tests/test-suite.js`
-- `SPEC.md`, `CHANGELOG.md`, `TEST_REPORT.md`, `README.md`
+## 4. 主要仕様
+- **静的配信・サブパス対応**：相対パス統一（`./`）と `.nojekyll` により、GitHub Pages のサブパス配信（`/boki-app/`）に対応。
+- **PWA・オフライン対応**：`manifest.webmanifest` および Service Worker（`sw.js` / キャッシュ名 `boki3-step-v0.5.2`）で全27アセットを事前キャッシュ。`activate` 時に旧 `boki3-step-*` キャッシュを自動削除。
+- **学習履歴の後方互換**：`localStorage` キー `boki3_step_learning_v1` の既存データ（`records`, `calcRecords`, `flashcardRecords`, `syllabusChecks`）を無損失で維持し、`lectureRecords`, `q2Records`, `q3Records`, `mockHistory`, `mockDraft` を拡張。
+- **定着判定**：仕訳・計算は「1回正解（確認中）」と「2回以上正解かつ直近正解（定着）」を明確に区別。
+- **未見模擬試験の独立バンク**：模試5回の全問題（第1問75仕訳・第2問10題・第3問5題）を通常練習プールから完全分離。提出前はタイトル・答案・解説・整理仕訳を非表示とし、60分タイマー・中断保存/再開・初回/再試行区別に対応。
 
-※ 公開対象外（ローカル保持・外部公開しない）：`backup/v0.1/`, `backup/v0.2/`, `backup/v0.3/`, `boki-app-muse.zip`、および元の教材2ファイル（リポジトリ外）。
+---
+
+## 5. 公開ファイル一覧（全32ファイル）
+- 設定・PWA：`.nojekyll`, `index.html`, `manifest.webmanifest`, `sw.js`
+- スタイル：`css/style.css`
+- アイコン：`icons/apple-touch-icon.png`, `icons/favicon-32.png`, `icons/icon.svg`, `icons/icon-192.png`, `icons/icon-512.png`, `icons/icon-maskable-512.png`
+- 教材データ：`js/data/syllabus.js`, `js/data/accounts.js`, `js/data/stage2_accounts_add.js`, `js/data/questions.js`, `js/data/stage2_journal.js`, `js/data/flashcards.js`, `js/data/stage2_cards.js`, `js/data/calculations.js`, `js/data/stage2_calc.js`, `js/data/stage2_lectures.js`, `js/data/stage2_q2.js`, `js/data/stage2_q3.js`, `js/data/stage2_mocks.js`
+- アプリ本体：`js/storage.js`, `js/grading.js`, `js/pwa.js`, `js/app.js`
+- ドキュメント：`README.md`, `SPEC.md`, `CHANGELOG.md`, `TEST_REPORT.md`
