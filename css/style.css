@@ -44,12 +44,15 @@
   --warning-soft: #FFFBEB;
   --warning-border: #FDE68A;
 
-  /* 簿記5要素カラー */
+  /* 簿記5要素＋補助要素カラー */
   --elem-asset: #0284C7;
   --elem-liability: #D97706;
   --elem-equity: #7C3AED;
   --elem-revenue: #16A34A;
   --elem-expense: #E11D48;
+  --elem-valuation: #0F766E;
+  --elem-suspense: #475569;
+  --elem-closing: #4F46E5;
 
   /* レイアウト寸法 */
   --app-max-width: 480px;
@@ -348,11 +351,17 @@ input:focus-visible {
 
 .hero-stats-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 8px;
-  margin-top: 14px;
-  padding-top: 14px;
+  margin-top: 12px;
+  padding-top: 12px;
   border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.hero-mastery-note {
+  font-size: 11px;
+  opacity: 0.88;
+  margin: 0;
 }
 
 .hero-stat-box {
@@ -559,53 +568,99 @@ input:focus-visible {
   color: #FFFFFF;
 }
 
-/* カテゴリ別進捗 */
+/* カテゴリ別進捗・分野別出題 */
+.category-legend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+}
+
+.legend-dot--mastered { background: var(--success); }
+.legend-dot--checking { background: #38BDF8; }
+
 .category-list {
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 8px;
 }
 
-.category-row {
+.category-action-btn {
+  width: 100%;
+  text-align: left;
+  padding: 10px 11px;
+  border-radius: 12px;
+  background: var(--bg-app);
+  border: 1px solid var(--border-light);
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
+}
+
+.category-action-btn:hover {
+  border-color: var(--primary-border);
+  background: var(--primary-soft);
+}
+
+.category-action-btn:active {
+  transform: scale(0.99);
 }
 
 .category-row-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
   font-size: 13px;
 }
 
 .category-name {
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-primary);
 }
 
 .category-meta {
-  font-size: 12px;
-  color: var(--text-muted);
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  white-space: nowrap;
 }
 
 .bar-track {
   width: 100%;
   height: 8px;
-  background: var(--bg-subtle);
+  background: var(--border-light);
   border-radius: 999px;
   overflow: hidden;
+  display: flex;
 }
 
 .bar-fill {
   height: 100%;
-  border-radius: 999px;
   background: var(--primary);
   transition: width 0.4s ease;
 }
 
 .bar-fill--success {
   background: var(--success);
+}
+
+.bar-fill--checking {
+  background: #38BDF8;
 }
 
 /* ===== フィルタチップ ===== */
@@ -692,6 +747,12 @@ input:focus-visible {
   border: 1px solid var(--success-border);
 }
 
+.q-status-dot--checking {
+  background: var(--debit-soft);
+  color: var(--debit);
+  border: 1px solid var(--debit-border);
+}
+
 .q-status-dot--review {
   background: var(--danger-soft);
   color: var(--danger);
@@ -740,6 +801,11 @@ input:focus-visible {
 .tag--warning {
   background: var(--warning-soft);
   color: #B45309;
+}
+
+.tag--checking {
+  background: var(--debit-soft);
+  color: var(--debit);
 }
 
 .q-item-title {
@@ -1284,6 +1350,9 @@ input:focus-visible {
 .elem-pill--純資産 { background: var(--elem-equity); }
 .elem-pill--収益 { background: var(--elem-revenue); }
 .elem-pill--費用 { background: var(--elem-expense); }
+.elem-pill--評価勘定 { background: var(--elem-valuation); }
+.elem-pill--仮勘定 { background: var(--elem-suspense); }
+.elem-pill--決算勘定 { background: var(--elem-closing); }
 
 .explanation-text {
   margin: 0;
@@ -1404,6 +1473,10 @@ input:focus-visible {
   border-top: 1px solid var(--border-light);
   display: grid;
   grid-template-columns: repeat(3, 1fr);
+}
+
+.bottom-nav--four {
+  grid-template-columns: repeat(4, 1fr);
 }
 
 .nav-item {
@@ -1733,6 +1806,267 @@ input:focus-visible {
 
 .pwa-guide-box li {
   margin-bottom: 3px;
+}
+
+/* ===== Ver.0.4 追加：16単元・講義・暗記カード・計算ドリル ===== */
+.hero-sub-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.hero-mini-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+}
+
+.mini-action-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.mini-action-card {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.15s ease, transform 0.1s ease;
+}
+
+.mini-action-card:hover {
+  border-color: var(--primary-border);
+}
+
+.mini-action-card:active {
+  transform: scale(0.985);
+}
+
+.mini-action-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.mini-action-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.mini-action-desc {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.block-card-btn {
+  width: 100%;
+  text-align: left;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.15s ease, transform 0.1s ease;
+}
+
+.block-card-btn:hover {
+  border-color: var(--primary-border);
+}
+
+.block-card-btn:active {
+  transform: scale(0.99);
+}
+
+.block-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.block-id-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 800;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.block-priority-a {
+  background: #FEF2F2;
+  color: #B91C1C;
+}
+
+.block-priority-b {
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+
+.block-card-title {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.block-card-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.keyword-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.syllabus-check-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.syllabus-check-item {
+  width: 100%;
+  text-align: left;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: var(--bg-app);
+  border: 1.5px solid var(--border-light);
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.syllabus-check-item.is-ok {
+  background: var(--success-soft);
+  border-color: var(--success-border);
+}
+
+.syllabus-check-box {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  border: 1.5px solid var(--border-strong);
+  background: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+  color: #FFFFFF;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.syllabus-check-item.is-ok .syllabus-check-box {
+  background: var(--success);
+  border-color: var(--success);
+}
+
+.syllabus-item-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.syllabus-item-criterion {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+/* 暗記カード */
+.flashcard-stage {
+  background: var(--bg-card);
+  border: 1.5px solid var(--primary-border);
+  border-radius: var(--radius-lg);
+  padding: 20px 16px;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 240px;
+}
+
+.flashcard-front-q {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 800;
+  line-height: 1.65;
+  color: var(--text-primary);
+}
+
+.flashcard-answer-box {
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-border);
+  animation: fadeSlideUp 0.2s ease-out;
+}
+
+.flashcard-answer-main {
+  margin: 0 0 6px;
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--primary-hover);
+}
+
+.flashcard-answer-detail {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.quiz-footer-dual {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* 計算問題 */
+.calc-formula-box {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-border);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--primary-hover);
+  margin-bottom: 10px;
+}
+
+.calc-steps-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  line-height: 1.7;
 }
 
 /* ===== トースト ===== */
