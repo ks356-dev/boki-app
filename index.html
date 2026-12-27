@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="日商簿記3級の初心者向け仕訳学習Webアプリ。スマートフォンで片手操作しやすく、オフラインでも学習・自動採点・復習ができます。">
+  <meta name="description" content="日商簿記3級の初心者向け学習Webアプリ（16学習ブロック・仕訳70問・計算20問・暗記カード32枚）。スマートフォン片手操作・オフライン学習対応。">
   <meta name="theme-color" content="#2563EB">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -28,7 +28,7 @@
         </button>
         <div class="brand-title-wrap">
           <h1 class="header-title" id="header-title">簿記3級 ステップ学習</h1>
-          <span class="header-subtitle" id="header-subtitle">日商簿記3級 仕訳トレーニング</span>
+          <span class="header-subtitle" id="header-subtitle">日商簿記3級 16単元トレーニング</span>
         </div>
       </div>
       <div class="header-right">
@@ -53,11 +53,11 @@
     <!-- 演習画面用の下部固定アクションバー -->
     <div class="quiz-footer hidden" id="quiz-footer"></div>
 
-    <!-- 下部固定ナビゲーション（片手操作しやすいタブバー） -->
-    <nav class="bottom-nav" id="bottom-nav" aria-label="メインナビゲーション">
+    <!-- 下部固定ナビゲーション（4タブ・片手操作しやすい構成） -->
+    <nav class="bottom-nav bottom-nav--four" id="bottom-nav" aria-label="メインナビゲーション">
       <button type="button" class="nav-item active" data-nav="home">
         <span class="nav-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 10.5L12 3l9 7.5"></path>
             <path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-6h3v6H18a1 1 0 0 0 1-1V9.5"></path>
           </svg>
@@ -65,9 +65,19 @@
         <span class="nav-label">ホーム</span>
       </button>
 
+      <button type="button" class="nav-item" data-nav="blocks">
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+        </span>
+        <span class="nav-label">16単元</span>
+      </button>
+
       <button type="button" class="nav-item" data-nav="list">
         <span class="nav-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="4" y="4" width="16" height="16" rx="2"></rect>
             <path d="M8 9h8"></path>
             <path d="M8 13h8"></path>
@@ -79,7 +89,7 @@
 
       <button type="button" class="nav-item" data-nav="review">
         <span class="nav-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
             <path d="M3 3v5h5"></path>
           </svg>
@@ -111,7 +121,7 @@
         <button type="button" class="sheet-tab" data-sheet-tab="all" role="tab" aria-selected="false">すべての科目</button>
       </div>
       <div class="sheet-search-wrap hidden" id="sheet-search-wrap">
-        <input type="search" id="account-search-input" class="sheet-search-input" placeholder="科目名で絞り込み（例：現金、売上）" autocomplete="off">
+        <input type="search" id="account-search-input" class="sheet-search-input" placeholder="科目名で絞り込み（例：現金、消費税）" autocomplete="off">
       </div>
       <div class="sheet-body" id="account-sheet-body"></div>
     </div>
@@ -124,7 +134,7 @@
       <div class="sheet-header">
         <div>
           <h2 class="sheet-title" id="settings-sheet-title">学習データと設定</h2>
-          <p class="sheet-subtitle">Ver.0.2 / オフライン学習・ホーム画面追加対応</p>
+          <p class="sheet-subtitle">Ver.0.4 / 16単元・仕訳70問・計算20問・暗記32枚</p>
         </div>
         <button type="button" class="icon-btn" id="close-settings-sheet-btn" aria-label="閉じる">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -141,8 +151,11 @@
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
   <!-- スクリプト（file:// でも GitHub Pages でも動作する相対パス構成） -->
+  <script src="./js/data/syllabus.js"></script>
   <script src="./js/data/accounts.js"></script>
   <script src="./js/data/questions.js"></script>
+  <script src="./js/data/flashcards.js"></script>
+  <script src="./js/data/calculations.js"></script>
   <script src="./js/storage.js"></script>
   <script src="./js/grading.js"></script>
   <script src="./js/pwa.js"></script>

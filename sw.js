@@ -1,18 +1,21 @@
 /**
- * 簿記3級 ステップ学習 - Service Worker (Ver.0.2)
+ * 簿記3級 ステップ学習 - Service Worker (Ver.0.4)
  * ---------------------------------------------------------
  * ・GitHub Pages のサブパス公開（https://<user>.github.io/<repo>/）に対応するため
  *   すべてのアセットを相対パス（./）でキャッシュします。
- * ・オフラインでもアプリ起動・演習・採点・解説・復習が動作します。
+ * ・オフラインでも全16単元・仕訳70問・計算20問・暗記カード32枚が動作します。
  */
-const CACHE_NAME = 'boki3-step-v0.2.0';
+const CACHE_NAME = 'boki3-step-v0.4.0';
 
 const PRECACHE_ASSETS = [
   './',
   './index.html',
   './css/style.css',
+  './js/data/syllabus.js',
   './js/data/accounts.js',
   './js/data/questions.js',
+  './js/data/flashcards.js',
+  './js/data/calculations.js',
   './js/storage.js',
   './js/grading.js',
   './js/pwa.js',
@@ -63,7 +66,11 @@ self.addEventListener('fetch', function (event) {
     return;
   }
 
-  // キャッシュ優先＋オンライン時は裏で最新化（Stale-While-Revalidate）
+  // テストランナー配下は常に最新を直接取得（旧キャッシュ混在防止）
+  if (requestUrl.pathname.indexOf('/tests/') !== -1) {
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request, { ignoreSearch: true }).then(function (cachedResponse) {
       var networkPromise = fetch(event.request).then(function (networkResponse) {
