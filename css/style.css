@@ -140,6 +140,12 @@ input:focus-visible {
   }
 }
 
+@media (min-width: 820px) {
+  .app-shell.is-wide-view {
+    max-width: 900px;
+  }
+}
+
 /* ===== ヘッダー ===== */
 .app-header {
   position: sticky;
@@ -2067,6 +2073,313 @@ input:focus-visible {
   font-size: 13.5px;
   color: var(--text-secondary);
   line-height: 1.7;
+}
+
+/* ===== Ver.0.5 追加：段階講義・Q2/Q3汎用テーブル・未見模試 ===== */
+.mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  background: var(--bg-card);
+  padding: 5px;
+  border-radius: 14px;
+  border: 1px solid var(--border-light);
+}
+
+.mode-tab-btn {
+  min-height: 38px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  padding: 4px 2px;
+  text-align: center;
+}
+
+.mode-tab-btn.active {
+  background: var(--primary);
+  color: #FFFFFF;
+}
+
+/* 1概念1画面 ステップ講義 */
+.lecture-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lecture-body {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--text-primary);
+}
+
+.lecture-example-box {
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--debit-soft);
+  border: 1px solid var(--debit-border);
+  font-size: 13.5px;
+  color: var(--text-primary);
+  line-height: 1.65;
+}
+
+.lecture-mistake-box {
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--danger-soft);
+  border: 1px solid var(--danger-border);
+  font-size: 13px;
+  color: #991B1B;
+  line-height: 1.6;
+}
+
+.lecture-check-item {
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg-app);
+  border: 1px solid var(--border-light);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Q2 / Q3 汎用テーブルレンダラー */
+.scenario-text {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--text-primary);
+  white-space: pre-line;
+}
+
+.table-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.table-card-head {
+  padding: 9px 12px;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border-light);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text-primary);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.boki-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  min-width: 100%;
+}
+
+.boki-table th,
+.boki-table td {
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--border-light);
+  border-right: 1px solid var(--border-light);
+  vertical-align: middle;
+}
+
+.boki-table th:last-child,
+.boki-table td:last-child {
+  border-right: none;
+}
+
+.boki-table th {
+  background: #F8FAFC;
+  color: var(--text-secondary);
+  font-weight: 700;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.boki-table td.row-label-cell {
+  font-weight: 700;
+  color: var(--text-primary);
+  background: #FAFBFD;
+  min-width: 108px;
+  max-width: 190px;
+}
+
+.boki-table td.static-val-cell {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--text-secondary);
+}
+
+.boki-table td.static-val-cell.is-text {
+  text-align: left;
+  white-space: normal;
+}
+
+.cell-input {
+  width: 100%;
+  min-width: 88px;
+  height: 36px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border-strong);
+  background: #FFFFFF;
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cell-input--number {
+  text-align: right;
+  min-width: 96px;
+}
+
+.cell-input--text {
+  text-align: left;
+  min-width: 112px;
+}
+
+.cell-input:focus {
+  border-color: var(--primary);
+  background: #FFFFFF;
+}
+
+.cell-input.is-correct {
+  border-color: var(--success);
+  background: var(--success-soft);
+  color: #166534;
+}
+
+.cell-input.is-wrong {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: #991B1B;
+}
+
+.cell-expected-hint {
+  margin-top: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--danger);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.table-tools-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cell-explain-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 340px;
+  overflow-y: auto;
+}
+
+.cell-explain-row {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg-app);
+  border: 1px solid var(--border-light);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.cell-explain-row.is-wrong {
+  border-color: var(--danger-border);
+  background: var(--danger-soft);
+}
+
+/* 模試タイマーバー＆セクションナビ */
+.mock-timer-bar {
+  position: sticky;
+  top: calc(var(--header-height) + env(safe-area-inset-top));
+  z-index: 15;
+  background: #0F172A;
+  color: #FFFFFF;
+  border-radius: 12px;
+  padding: 9px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-shadow: var(--shadow-md);
+}
+
+.mock-timer-clock {
+  font-size: 16px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.mock-timer-clock.is-low {
+  color: #FDE047;
+}
+
+.mock-section-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.mock-q1-pager {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.mock-q1-pill {
+  min-width: 34px;
+  height: 32px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  color: var(--text-secondary);
+}
+
+.mock-q1-pill.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #FFFFFF;
+}
+
+.mock-q1-pill.answered {
+  background: var(--primary-soft);
+  border-color: var(--primary-border);
+  color: var(--primary);
+}
+
+.source-refs-box {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-light);
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.source-refs-box a {
+  color: var(--primary);
+  word-break: break-all;
 }
 
 /* ===== トースト ===== */
