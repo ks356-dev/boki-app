@@ -1,10 +1,10 @@
 /**
- * 仕訳自動採点エンジン
+ * 簿記3級 ステップ学習 - 統合採点エンジン (Ver.0.5.2)
  * ---------------------------------------------------------
- * ・借方・貸方の複数行仕訳（複合仕訳）に対応
- * ・行の順番が入れ替わっていても正しく判定
- * ・同じ勘定科目を複数行に分けて入力した場合も合算して比較
- * ・全角数字やカンマ入力の正規化に対応
+ * ・仕訳（単一・複合・順不同・同一科目合算）
+ * ・計算問題（全角・カンマ・負号正規化）
+ * ・第2問／第3問 汎用セル採点（number / text / 負数 / 0 / cellId別配点）
+ * ・模擬試験（第1問45点・第2問20点・第3問35点＝100点）
  */
 (function (global) {
   'use strict';
@@ -12,9 +12,18 @@
   var app = global.BokiApp = global.BokiApp || {};
 
   function toHalfWidthDigits(str) {
-    return String(str || '').replace(/[０-９]/g, function (ch) {
+    return String(str == null ? '' : str).replace(/[０-９]/g, function (ch) {
       return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0);
     });
+  }
+
+  function normalizeTextAnswer(str) {
+    return toHalfWidthDigits(str)
+      .replace(/[Ａ-Ｚａ-ｚ]/g, function (ch) {
+        return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0);
+      })
+      .replace(/[\u3000\s]+/g, '')
+      .trim();
   }
 
   function parseAmount(rawValue) {
@@ -30,8 +39,8 @@
   }
 
   function formatAmount(value) {
-    var num = typeof value === 'number' ? value : parseAmount(value);
-    if (!num) {
+    var num = typeof value === 'number' ? value : parseCalcNumber(value);
+    if (num === null || !Number.isFinite(num)) {
       return '0';
     }
     return num.toLocaleString('ja-JP');
@@ -45,10 +54,6 @@
     return total;
   }
 
-  /**
-   * 入力バリデーション
-   * 空行（科目も金額も未入力）は無視し、入力途中の行があればエラーメッセージを返す
-   */
   function validateEntry(debitRows, creditRows) {
     var cleanedDebit = [];
     var cleanedCredit = [];
@@ -56,7 +61,7 @@
     function processRows(rows, sideLabel, out) {
       for (var i = 0; i < rows.length; i++) {
         var account = (rows[i].account || '').trim();
-        var rawAmt = String(rows[i].amount || '').trim();
+        var rawAmt = String(rows[i].amount == null ? '' : rows[i].amount).trim();
         var amt = parseAmount(rawAmt);
 
         if (!account && !rawAmt) {
@@ -74,14 +79,10 @@
     }
 
     var debitErr = processRows(debitRows, '借方', cleanedDebit);
-    if (debitErr) {
-      return { valid: false, message: debitErr };
-    }
+    if (debitErr) return { valid: false, message: debitErr };
 
     var creditErr = processRows(creditRows, '貸方', cleanedCredit);
-    if (creditErr) {
-      return { valid: false, message: creditErr };
-    }
+    if (creditErr) return { valid: false, message: creditErr };
 
     if (cleanedDebit.length === 0) {
       return { valid: false, message: '借方の勘定科目と金額を入力してください。' };
@@ -113,14 +114,10 @@
     var uKeys = Object.keys(uMap);
     var aKeys = Object.keys(aMap);
 
-    if (uKeys.length !== aKeys.length) {
-      return false;
-    }
+    if (uKeys.length !== aKeys.length) return false;
     for (var i = 0; i < aKeys.length; i++) {
       var k = aKeys[i];
-      if (uMap[k] !== aMap[k]) {
-        return false;
-      }
+      if (uMap[k] !== aMap[k]) return false;
     }
     return true;
   }
@@ -157,15 +154,20 @@
   }
 
   /**
-   * 計算問題用の数値パース・採点（全角数字・カンマ・円・空白を正規化）
+   * 符号付き整数パース（計算問題・Q2/Q3数値セル共通）
+   * ・全角数字、カンマ、円、空白を正規化
+   * ・- / − / ー / △ / ▲ をマイナス符号として解釈
    */
   function parseCalcNumber(rawValue) {
     if (typeof rawValue === 'number') {
       return Number.isFinite(rawValue) ? Math.round(rawValue) : null;
     }
-    var cleaned = toHalfWidthDigits(rawValue)
-      .replace(/[ー－−]/g, '-')
-      .replace(/[,，円個\s]/g, '');
+    if (rawValue == null) return null;
+    var str = String(rawValue).trim();
+    if (!str) return null;
+    var cleaned = toHalfWidthDigits(str)
+      .replace(/[ー－−△▲]/g, '-')
+      .replace(/[,，円個枚回\s]/g, '');
     if (!/^-?\d+$/.test(cleaned)) {
       return null;
     }
@@ -192,14 +194,177 @@
     };
   }
 
+  /**
+   * 第2問・第3問 汎用テーブルセル採点
+   * userValues は { [cellId]: rawString } または { [exerciseId + ':' + cellId]: rawString } の両方を許容
+   */
+  function gradeTableExercise(exercise, userValues) {
+    var cells = exercise.cells || [];
+    var answerKey = exercise.answerKey || {};
+    var scoreByCell = exercise.scoreByCell || {};
+    var explanation = exercise.explanation || {};
+    var cellResults = {};
+    var earnedScore = 0;
+    var maxScore = 0;
+    var correctCells = 0;
+    var scoredCells = 0;
+
+    for (var i = 0; i < cells.length; i++) {
+      var cell = cells[i];
+      var cid = cell.id;
+      var sc = Number(scoreByCell[cid]) || 0;
+      if (sc <= 0) {
+        continue; // 採点対象外セル
+      }
+      scoredCells += 1;
+      maxScore += sc;
+
+      var compositeKey = exercise.id + ':' + cid;
+      var raw = (userValues && Object.prototype.hasOwnProperty.call(userValues, compositeKey))
+        ? userValues[compositeKey]
+        : (userValues ? userValues[cid] : '');
+      var expected = answerKey[cid];
+      var isCorrect = false;
+      var userDisplay = '';
+
+      if (cell.inputType === 'number') {
+        var parsed = parseCalcNumber(raw);
+        isCorrect = parsed !== null && parsed === expected;
+        userDisplay = parsed !== null ? formatAmount(parsed) : (String(raw || '').trim() || '未入力');
+      } else {
+        var normUser = normalizeTextAnswer(raw);
+        var normExp = normalizeTextAnswer(expected);
+        isCorrect = normUser.length > 0 && normUser === normExp;
+        userDisplay = String(raw || '').trim() || '未入力';
+      }
+
+      if (isCorrect) {
+        earnedScore += sc;
+        correctCells += 1;
+      }
+
+      cellResults[cid] = {
+        cellId: cid,
+        inputType: cell.inputType,
+        isCorrect: isCorrect,
+        userDisplay: userDisplay,
+        expected: expected,
+        expectedDisplay: cell.inputType === 'number' ? formatAmount(expected) : String(expected),
+        score: sc,
+        earned: isCorrect ? sc : 0,
+        explanation: typeof explanation === 'object' ? (explanation[cid] || '') : String(explanation || '')
+      };
+    }
+
+    return {
+      earnedScore: earnedScore,
+      maxScore: maxScore,
+      correctCells: correctCells,
+      totalCells: scoredCells,
+      isPerfect: scoredCells > 0 && correctCells === scoredCells,
+      cellResults: cellResults
+    };
+  }
+
+  /**
+   * 模試（第1問45点・第2問20点・第3問35点＝100点）一括採点
+   */
+  function normalizeMockQ3List(mock) {
+    if (!mock || !mock.q3) return [];
+    return Array.isArray(mock.q3) ? mock.q3 : [mock.q3];
+  }
+
+  function gradeMockExam(mock, state) {
+    var q1List = mock.q1 || [];
+    var q2List = mock.q2 || [];
+    var q3List = normalizeMockQ3List(mock);
+
+    var q1Earned = 0;
+    var q1Max = 0;
+    var q1Results = [];
+    for (var i = 0; i < q1List.length; i++) {
+      var q = q1List[i];
+      var qScore = Number(q.score) || 3;
+      q1Max += qScore;
+      var entry = (state.q1Entries && state.q1Entries[q.id]) || { debit: [], credit: [] };
+      var val = validateEntry(entry.debit || [], entry.credit || []);
+      var isOk = false;
+      var detail = '未入力または入力不完全です。';
+      var userEntry = null;
+      if (val.valid) {
+        userEntry = { debit: val.debit, credit: val.credit };
+        var gr = grade(userEntry, q.answer);
+        isOk = gr.isCorrect;
+        detail = gr.feedbackDetail;
+      } else if (val.message) {
+        detail = val.message;
+      }
+      if (isOk) q1Earned += qScore;
+      q1Results.push({
+        question: q,
+        isCorrect: isOk,
+        earned: isOk ? qScore : 0,
+        max: qScore,
+        detail: detail,
+        userEntry: userEntry
+      });
+    }
+
+    var q2Earned = 0;
+    var q2Max = 0;
+    var q2Results = [];
+    for (var j = 0; j < q2List.length; j++) {
+      var item2 = q2List[j];
+      var res2 = gradeTableExercise(item2, state.tableValues || {});
+      q2Earned += res2.earnedScore;
+      q2Max += res2.maxScore;
+      q2Results.push({ exercise: item2, result: res2 });
+    }
+
+    var q3Earned = 0;
+    var q3Max = 0;
+    var q3Results = [];
+    for (var k = 0; k < q3List.length; k++) {
+      var item3 = q3List[k];
+      var res3 = gradeTableExercise(item3, state.tableValues || {});
+      q3Earned += res3.earnedScore;
+      q3Max += res3.maxScore;
+      q3Results.push({ exercise: item3, result: res3 });
+    }
+
+    var totalEarned = q1Earned + q2Earned + q3Earned;
+    var totalMax = q1Max + q2Max + q3Max;
+
+    return {
+      scores: {
+        q1: q1Earned,
+        q1Max: q1Max,
+        q2: q2Earned,
+        q2Max: q2Max,
+        q3: q3Earned,
+        q3Max: q3Max,
+        total: totalEarned,
+        totalMax: totalMax
+      },
+      passed: totalEarned >= 70,
+      q1Results: q1Results,
+      q2Results: q2Results,
+      q3Results: q3Results
+    };
+  }
+
   app.grading = {
     toHalfWidthDigits: toHalfWidthDigits,
+    normalizeTextAnswer: normalizeTextAnswer,
     parseAmount: parseAmount,
     formatAmount: formatAmount,
     sumLines: sumLines,
     validateEntry: validateEntry,
     grade: grade,
     parseCalcNumber: parseCalcNumber,
-    gradeCalculation: gradeCalculation
+    gradeCalculation: gradeCalculation,
+    gradeTableExercise: gradeTableExercise,
+    normalizeMockQ3List: normalizeMockQ3List,
+    gradeMockExam: gradeMockExam
   };
 })(window);

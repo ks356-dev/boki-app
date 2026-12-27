@@ -1,5 +1,5 @@
 /**
- * PWA・オフライン対応管理モジュール (Ver.0.2)
+ * PWA・オフライン対応管理モジュール (Ver.0.5.2)
  * ---------------------------------------------------------
  * ・Service Worker の安全な登録（file:// 起動時はスキップしてエラー回避）
  * ・ホーム画面追加プロンプト（beforeinstallprompt）の管理
@@ -10,7 +10,7 @@
   'use strict';
 
   var app = global.BokiApp = global.BokiApp || {};
-  var APP_VERSION = '0.4';
+  var APP_VERSION = '0.5.2';
 
   var state = {
     swStatus: 'checking', // 'ready' | 'local' | 'unsupported' | 'error'
