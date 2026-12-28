@@ -1,5 +1,5 @@
 /**
- * 簿記3級 ステップ学習 - 統合採点エンジン (Ver.0.5.2)
+ * 簿記3級 ステップ学習 - 統合採点エンジン (Ver.0.5 Staging)
  * ---------------------------------------------------------
  * ・仕訳（単一・複合・順不同・同一科目合算）
  * ・計算問題（全角・カンマ・負号正規化）
@@ -256,7 +256,10 @@
       };
     }
 
+    var scoringVersion = (exercise && Number(exercise.scoringVersion)) || (exercise && exercise.kind === 'q3' ? 2 : 1);
+
     return {
+      scoringVersion: scoringVersion,
       earnedScore: earnedScore,
       maxScore: maxScore,
       correctCells: correctCells,
@@ -353,7 +356,35 @@
     };
   }
 
+  function getMockLimitSec(mock) {
+    return (Number(mock && mock.durationMinutes) || 60) * 60;
+  }
+
+  /**
+   * 模擬試験の実経過時間・残り時間を端末時刻（wall-clock）基準で算出する
+   * @param {{ mock: object, baseElapsedSec: number, resumedAtMs: number }} session
+   * @param {number} [nowMs]
+   */
+  function computeMockTimeState(session, nowMs) {
+    var limitSec = getMockLimitSec(session && session.mock);
+    var base = Math.max(0, Math.floor(Number(session && session.baseElapsedSec) || 0));
+    var now = typeof nowMs === 'number' ? nowMs : Date.now();
+    var resumedAt = (session && typeof session.resumedAtMs === 'number') ? session.resumedAtMs : now;
+    var deltaSec = Math.max(0, Math.floor((now - resumedAt) / 1000));
+    var elapsedSec = Math.min(limitSec, base + deltaSec);
+    var remainingSec = Math.max(0, limitSec - elapsedSec);
+    return {
+      limitSec: limitSec,
+      elapsedSec: elapsedSec,
+      remainingSec: remainingSec,
+      expired: remainingSec <= 0
+    };
+  }
+
+  var TABLE_SCORING_VERSIONS = { q2: 1, q3: 2 };
+
   app.grading = {
+    TABLE_SCORING_VERSIONS: TABLE_SCORING_VERSIONS,
     toHalfWidthDigits: toHalfWidthDigits,
     normalizeTextAnswer: normalizeTextAnswer,
     parseAmount: parseAmount,
@@ -365,6 +396,8 @@
     gradeCalculation: gradeCalculation,
     gradeTableExercise: gradeTableExercise,
     normalizeMockQ3List: normalizeMockQ3List,
-    gradeMockExam: gradeMockExam
+    gradeMockExam: gradeMockExam,
+    getMockLimitSec: getMockLimitSec,
+    computeMockTimeState: computeMockTimeState
   };
 })(window);

@@ -1,10 +1,10 @@
 /**
- * 簿記3級 ステップ学習 - Service Worker (Ver.0.5.2)
+ * 簿記3級 ステップ学習 - Service Worker (Ver.0.6.2 Staging)
  * ---------------------------------------------------------
- * ・旧バージョン（boki3-step-*）のキャッシュを activate 時に自動削除。
- * ・全27アセットを事前キャッシュし、オフライン学習に対応。
+ * ・参考書型基礎テキスト（foundation_course.js）および暗記カード拡張メタ（card_meta_v06.js）を含む
+ *   全29アセットを事前キャッシュし、オフライン学習に対応。
  */
-const CACHE_NAME = 'boki3-step-v0.5.2';
+const CACHE_NAME = 'boki3-step-v0.6.2';
 
 const PRECACHE_ASSETS = [
   './',
@@ -23,6 +23,8 @@ const PRECACHE_ASSETS = [
   './js/data/stage2_q2.js',
   './js/data/stage2_q3.js',
   './js/data/stage2_mocks.js',
+  './js/data/foundation_course.js',
+  './js/data/card_meta_v06.js',
   './js/storage.js',
   './js/grading.js',
   './js/pwa.js',

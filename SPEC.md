@@ -1,46 +1,60 @@
-# 簿記3級 ステップ学習 仕様書（SPEC.md / Ver.0.5.2）
+# 簿記3級 ステップ学習 仕様書（SPEC.md / Ver.0.6.2 Staging）
+
+> **位置づけに関する重要注記**  
+> 本フォルダ（`boki-app-v0.6.2-staging`）は、Ver.0.6.1 の独立再検収指摘事項（旧採点履歴との互換性・採点基準バージョン管理と既破損履歴救済、不完全バックアップ復元防止・集計整合検証・復元前後件数比較表示）に対応した **Ver.0.6.2 ステージング検証版** です。  
+> 元の `boki-app`（Ver.0.4）、`boki-app-v0.5-dot-staging`、`boki-app-v0.5.2-release`、`boki-app-v0.6-reading-staging`、`boki-app-v0.6.1-staging`、公開設定、学習履歴は変更していません。  
+> **自動テスト合格（T01〜T30）および検証完了と、95ページ本文の独立会計検収・実機スマホ検証・公開承認は明確に区別します。**
+
+---
 
 ## 1. 概要と目的
-日商簿記3級（2026年度適用・2022年度版商業簿記出題区分／2027年4月以降の改定は対象外）に対応した、無料・外部API不使用・オフライン対応の静的学習Webアプリ（PWA）。  
-Ver.0.5.2 では、既存の学習データ互換性（`localStorage`）と問題IDを維持しつつ、基礎講義16単元・暗記カード188枚・通常仕訳240問・計算ドリル76問・第2問40問・第3問10問・未見模擬試験5回（独立バンク）を統合した。
+日商簿記3級（2026年度適用・2022年度版商業簿記出題区分／2027年1月受験対象、2027年4月以降の改定は適用対象外）に対応した、無料・外部API不使用・オフライン対応の学習Webアプリ（PWA）。  
+Ver.0.6 Reading Staging では、Ver.0.5.2 の全教材バンクとID・学習履歴を維持したまま、市販参考書を買わずに基礎から学べる **16章・全95ページの参考書型基礎テキスト** と **「今日の学習（続きから学習する）」ファーストのUI/UX** を統合した。
 
 ---
 
-## 2. 「62項目」とカバレッジ表記の定義
-1. **「62項目」の性質**：日商簿記3級の公式出題区分表（2022年度版・2026年度適用）の項目を、学習管理用に**独自に62項目へ分解した数**であり、公式が定めた項目数ではありません。
-2. **タグ対応と実質演習の区別**：教材データに付与された `syllabusIds` / `syllabusId` による網羅表示は**タグ対応上の網羅率**であり、各論点における問題数・出題形式・実戦的な演習量（**実質演習**）の充足度とは区別します。
+## 2. 「62項目」と指標の区別
+1. **「62項目」の性質**：公式商業簿記出題区分表（2022年度版・2026年度適用）3級欄を学習管理用に**独自分解した数**であり、公式定義の項目数ではありません。
+2. **3指標の分離管理**：**「テキスト読了（x/95P）」「ページ内確認チェック（自己評価・本試験成績と別管理）」「演習定着（2回以上正解）」**を明確に区別して管理・表示します。
+3. **タグ対応と実質演習の区別**：自動検査 T09・T16 の `62/62` は対応表上の網羅を示し、実質的な演習量や会計妥当性検収とは別概念です。
 
 ---
 
-## 3. 教材実数・データ構成
+## 3. 教材実数・データ構成（全ID無改番・非破壊統合）
 
 | 教材種別 | 収録数 | ID範囲 | データファイル |
 | --- | ---: | --- | --- |
-| 学習ブロック・独自整理項目 | **16 / 62** | `K01`〜`K16` / 62項目 | `js/data/syllabus.js` |
-| 勘定科目マスタ | **89科目** | 既存83＋追加6 | `js/data/accounts.js`, `js/data/stage2_accounts_add.js` |
-| 基礎講義（段階学習） | **16単元** | `lec-K01`〜`lec-K16` | `js/data/stage2_lectures.js` |
-| 暗記カード | **188枚** | `fc01`〜`fc32`, `fc033`〜`fc188` | `js/data/flashcards.js`, `js/data/stage2_cards.js` |
-| 通常仕訳問題 | **240問** | `q01`〜`q70`, `q071`〜`q240` | `js/data/questions.js`, `js/data/stage2_journal.js` |
-| 計算ドリル | **76問** | `c01`〜`c20`, `c021`〜`c076` | `js/data/calculations.js`, `js/data/stage2_calc.js` |
-| 第2問（帳簿・伝票・勘定・台帳） | **40問** | `q2-001`〜`q2-040` | `js/data/stage2_q2.js` |
-| 第3問（試算表・精算表・財務諸表） | **10問** | `q3-001`〜`q3-010` | `js/data/stage2_q3.js` |
-| 未見模擬試験（独立バンク） | **5回**（Q1:75 / Q2:10 / Q3:5） | `mock-01`〜`mock-05` | `js/data/stage2_mocks.js` |
+| 参考書型基礎テキスト（新規主軸） | **16章・95P**（62基本＋33補足・455分） | `read-K01-01`〜`read-K16-04-x01` | `js/data/foundation_course.js` |
+| 暗記カード（拡張メタ付与） | **188枚**（S:40 / A:89 / B:51 / C:8） | `fc01`〜`fc32`, `fc033`〜`fc188` | `js/data/flashcards.js`, `stage2_cards.js`, `card_meta_v06.js` |
+| 通常仕訳問題 | **240問**（補正済 `q197` 維持） | `q01`〜`q70`, `q071`〜`q240` | `js/data/questions.js`, `stage2_journal.js` |
+| 計算ドリル | **76問** | `c01`〜`c20`, `c021`〜`c076` | `js/data/calculations.js`, `stage2_calc.js` |
+| 第2問 / 第3問（汎用セル採点） | **40問 / 10問** | `q2-001`〜`q2-040`, `q3-001`〜`q3-010` | `js/data/stage2_q2.js`, `stage2_q3.js` |
+| 要点講義（旧Ver.0.5.2継承） | **16単元**（62概念・非破壊保持） | `lec-K01`〜`lec-K16` | `js/data/stage2_lectures.js` |
+| 未見模擬試験（完全独立バンク） | **5回**（Q1:75 / Q2:10 / Q3:5） | `mock-01`〜`mock-05` | `js/data/stage2_mocks.js` |
+| 勘定科目マスタ | **89科目** | 既存83＋追加6 | `js/data/accounts.js`, `stage2_accounts_add.js` |
 
 ---
 
-## 4. 主要仕様
-- **静的配信・サブパス対応**：相対パス統一（`./`）と `.nojekyll` により、GitHub Pages のサブパス配信（`/boki-app/`）に対応。
-- **PWA・オフライン対応**：`manifest.webmanifest` および Service Worker（`sw.js` / キャッシュ名 `boki3-step-v0.5.2`）で全27アセットを事前キャッシュ。`activate` 時に旧 `boki3-step-*` キャッシュを自動削除。
-- **学習履歴の後方互換**：`localStorage` キー `boki3_step_learning_v1` の既存データ（`records`, `calcRecords`, `flashcardRecords`, `syllabusChecks`）を無損失で維持し、`lectureRecords`, `q2Records`, `q3Records`, `mockHistory`, `mockDraft` を拡張。
-- **定着判定**：仕訳・計算は「1回正解（確認中）」と「2回以上正解かつ直近正解（定着）」を明確に区別。
-- **未見模擬試験の独立バンク**：模試5回の全問題（第1問75仕訳・第2問10題・第3問5題）を通常練習プールから完全分離。提出前はタイトル・答案・解説・整理仕訳を非表示とし、60分タイマー・中断保存/再開・初回/再試行区別に対応。
-
----
-
-## 5. 公開ファイル一覧（全32ファイル）
-- 設定・PWA：`.nojekyll`, `index.html`, `manifest.webmanifest`, `sw.js`
-- スタイル：`css/style.css`
-- アイコン：`icons/apple-touch-icon.png`, `icons/favicon-32.png`, `icons/icon.svg`, `icons/icon-192.png`, `icons/icon-512.png`, `icons/icon-maskable-512.png`
-- 教材データ：`js/data/syllabus.js`, `js/data/accounts.js`, `js/data/stage2_accounts_add.js`, `js/data/questions.js`, `js/data/stage2_journal.js`, `js/data/flashcards.js`, `js/data/stage2_cards.js`, `js/data/calculations.js`, `js/data/stage2_calc.js`, `js/data/stage2_lectures.js`, `js/data/stage2_q2.js`, `js/data/stage2_q3.js`, `js/data/stage2_mocks.js`
-- アプリ本体：`js/storage.js`, `js/grading.js`, `js/pwa.js`, `js/app.js`
-- ドキュメント：`README.md`, `SPEC.md`, `CHANGELOG.md`, `TEST_REPORT.md`
+## 4. 主要仕様（Ver.0.6 追加・改善）
+- **ホーム画面刷新**：「2027年1月受験（2026年度版）」ガイドピル、最上部「今日の学習」カバー（初回「最初から学習する」／2回目以降「続きから学習する」）、3指標分離カード、現在単元の縦ステップルート、おすすめ復習・苦手単元カード、2×2自由練習グリッド、折りたたみ `<details>` 詳細成績。
+- **学習ロードマップ（6ステージ構成）**：`Stage 1`（K01–K02）〜`Stage 5`（K13–K16）＋`Stage 6`（第2問・第3問・独立模試5回）。順番は推奨で自由アクセス可。
+- **1ページ1テーマ読書リーダー**：`explanation`・軽量SVG図解（K01・K14）・`mustMemorize`・`workedExample`・`solvingSteps`・`miniTables`・`commonMistakes`・折りたたみ `detailNote`・答え非表示の `recall` 確認（自己評価）・`suggestedMaterialIds` 演習リンク（模試混入0件）・前後ページ移動。
+- **単元確認テスト＆弱点逆導線**：各章の通常バンクから最大5問を抽出する単元確認テスト（模試除外）、および仕訳・計算・暗記・Q2・Q3の解説画面から該当基礎テキストページへ直接遷移できる「この説明を基礎テキストで読む」ボタン。
+- **独立読書進捗キー＆JSONバックアップ（Ver.0.6.2 厳格化・旧版互換）**：
+  - 既存 `boki3_step_learning_v1` を無改変維持し、読書進捗を独立キー `bokiReadingProgress:v1` へ保存。
+  - エクスポート形式は `backupVersion: 2`（`tableScoringVersions: { q2: 1, q3: 2 }` 付帯）。正当な旧版 `backupVersion: 1`（Ver.0.6 / Ver.0.6.1 出力）との互換復元も維持。
+  - `validateBackupJson` で形式ごとの必須キー欠落（`calcRecords`・`flashcardRecords`・`q2Records`・`q3Records`・`mockHistory`・`mockDraft`・`readingState.unitTests`・`exportedAt` 等）、型（`null`/配列拒否）、および **集計値と個別履歴の整合性（`totalAttempts === sum(records.attempts)`、`totalCorrect === sum(records.correctCount)`、`bestStreak <= totalCorrect`、各レコードの `lastResult` 整合）** を厳密検証。
+  - 検証通過後の「復元前の確認画面」で **変更前（現在）→復元後の件数比較**（基礎テキスト読了・仕訳・計算・暗記・Q2・Q3・模試・減少警告・旧採点分離注記）を表示し、明示操作後にのみ上書き実行。
+  - 復元前に両キーの既存データを退避し、`boki3_step_learning_v1` と `bokiReadingProgress:v1` の両方の書き込み・読み戻し成功を確認。失敗時は両キーを復元前へ自動ロールバックし、既存データを一切変更しない。
+- **第3問通常演習の採点配点改善＆採点基準バージョン管理（Ver.0.6.1〜0.6.2）**：
+  - `q3-001`〜`q3-010` において構造上不要なゼロ欄を採点対象外（`scoreByCell = 0`、画面上は静的 `—` 表示）とし、全欄0入力による高得点化を防止（全10問とも全0得点率 `0.0%`〜`5.2%`）。
+  - 相殺消去により残高0となる勘定（`仮払金`・`仮払消費税`・`仮受消費税`）や当期純損益の反対側など、判断が必要なゼロ回答は `1点` として採点対象に維持。
+  - 決算整理仕訳・重要計算・当期純損益・合計欄を各 `2点`、通常転記を各 `1点` として配点。既存の未見模試5回（第3問各35点）への影響はなし。
+  - **採点基準バージョン管理（Ver.0.6.2）**：`q2: v1` / `q3: v2` を導入。旧版（Ver.0.6 / v1）の成績履歴を保持したまま、新版（v2）で再解答した際は旧成績を `legacyRecords.v1` へ分離退避し、新版の `bestScore`・`maxScore`・`perfectCount` と混在させない。
+  - **既破損履歴の厳密救済（Ver.0.6.2）**：Ver.0.6→Ver.0.6.1 移行で既に `bestScore > maxScore` となった `q3-001`〜`q3-005` 特有の混在履歴のみを、`loadState()` および旧版 `backupVersion: 1` 復元時に `legacyRecords.v1`＋現行 `v2` へ自動分離救済する。真正の不正値や `backupVersion: 2` での満点超過は引き続き厳格拒否する。
+- **模擬試験タイマー改善（Ver.0.6.1）**：
+  - 残り時間・経過時間は `Date.now()`（実経過時間：`baseElapsedSec + floor((now - resumedAtMs) / 1000)`）を基準に算出し、`visibilitychange` / `focus` / `pageshow` のバックグラウンド復帰時に即時再計算。
+  - **中断保存仕様**：「中断保存」押下時点で実経過時間（`elapsedSec`）を確定・一時停止して `mockDraft` へ保存。中断中は制限時間を消費せず、再開時に保存時点の経過時間から計測を再開。
+  - **時間制限・自動採点**：制限時間（60分＝3,600秒）到達時（バックグラウンド復帰後や再開時に既に上限到達している場合を含む）は即座にタイマーを停止し、自動採点（`handleSubmitMock`）を実行。
+- **苦手単元自動抽出＆間隔復習**：正答率・要復習数から苦手単元を自動抽出し、当日・1日・3日・7日経過の間隔復習対象を提案。
+- **PWAキャッシュ**：`sw.js`（`boki3-step-v0.6.2-staging`）で全29アセットを事前キャッシュ。

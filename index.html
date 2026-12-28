@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="日商簿記3級（2026年度適用版）学習Webアプリ Ver.0.5.2：16講義・暗記188枚・通常仕訳240問・計算76問・第2問40問・第3問10問・未見模試5回。">
+  <meta name="description" content="日商簿記3級（2026年度適用版）参考書型学習Webアプリ Ver.0.6.2：16章95ページ基礎テキスト・暗記188枚・通常仕訳240問・計算76問・第2問40問・第3問10問・未見模試5回。">
   <meta name="theme-color" content="#2563EB">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="簿記3級">
-  <title>簿記3級 ステップ学習 Ver.0.5.2</title>
+  <title>簿記3級 ステップ学習 Ver.0.6.2</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
@@ -27,7 +27,7 @@
         </button>
         <div class="brand-title-wrap">
           <h1 class="header-title" id="header-title">簿記3級 ステップ学習</h1>
-          <span class="header-subtitle" id="header-subtitle">2026年度版 16単元・模試5回対応</span>
+          <span class="header-subtitle" id="header-subtitle">2026年度版 基礎テキスト95P・模試5回</span>
         </div>
       </div>
       <div class="header-right">
@@ -67,7 +67,7 @@
             <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
           </svg>
         </span>
-        <span class="nav-label">16単元</span>
+        <span class="nav-label">学習</span>
       </button>
 
       <button type="button" class="nav-item" data-nav="list">
@@ -129,7 +129,7 @@
       <div class="sheet-header">
         <div>
           <h2 class="sheet-title" id="settings-sheet-title">学習データと設定</h2>
-          <p class="sheet-subtitle">Ver.0.5.2</p>
+          <p class="sheet-subtitle">Ver.0.6 Reading Staging（基礎テキスト95P統合版）</p>
         </div>
         <button type="button" class="icon-btn" id="close-settings-sheet-btn" aria-label="閉じる">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -144,7 +144,7 @@
 
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
-  <!-- 教材データ・アプリ本体（模試独立バンク） -->
+  <!-- 既存 Ver.0.4 データ ＋ Stage 2 拡張データ（非破壊append・模試独立バンク） -->
   <script src="./js/data/syllabus.js"></script>
   <script src="./js/data/accounts.js"></script>
   <script src="./js/data/stage2_accounts_add.js"></script>
@@ -158,6 +158,8 @@
   <script src="./js/data/stage2_q2.js"></script>
   <script src="./js/data/stage2_q3.js"></script>
   <script src="./js/data/stage2_mocks.js"></script>
+  <script src="./js/data/foundation_course.js"></script>
+  <script src="./js/data/card_meta_v06.js"></script>
   <script src="./js/storage.js"></script>
   <script src="./js/grading.js"></script>
   <script src="./js/pwa.js"></script>
